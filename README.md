@@ -68,6 +68,39 @@ instance/           SQLite database (git-ignored)
 
 Change the demo password and secret key before any real deployment.
 
+## Deployment on Render
+
+This repository includes a `render.yaml` blueprint, so Render can configure the
+service automatically.
+
+1. Sign in at <https://dashboard.render.com> and choose **New → Blueprint**.
+2. Connect your GitHub account and select this repository.
+3. Approve the detected `render.yaml` and click **Apply**.
+4. Wait for the build (installs CPU-only PyTorch + dependencies) and the first deploy.
+
+The blueprint runs:
+
+```bash
+gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300
+```
+
+**Important notes**
+
+- `SECRET_KEY` is generated automatically by the blueprint. Do not commit a real key.
+- Render's filesystem is ephemeral: the SQLite database, uploaded images and generated
+  PDFs are reset on every deploy or restart. Use a Render Postgres database and object
+  storage if you need permanent data.
+- YOLO + PyTorch need a fair amount of RAM. If the instance runs out of memory on the
+  free plan, upgrade the service to a larger instance type.
+- Free instances sleep after inactivity, so the first request after a while is slow
+  (the model reloads on startup).
+
+### Manual setup (alternative)
+
+If you prefer to create the service by hand: runtime **Python 3**, build command
+`pip install -r requirements.txt`, start command the `gunicorn` line above, and set
+`SECRET_KEY` as an environment variable.
+
 ## Tech Stack
 
 - Python / Flask

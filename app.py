@@ -1,6 +1,7 @@
 from pathlib import Path
 from datetime import datetime
 from functools import wraps
+import os
 import uuid
 import sqlite3
 
@@ -24,7 +25,7 @@ for p in [UPLOADS, RESULTS, REPORTS, DB.parent]:
     p.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
-app.secret_key = "replace-with-a-long-random-secret-key"
+app.secret_key = os.environ.get("SECRET_KEY", "replace-with-a-long-random-secret-key")
 ALLOWED = {"jpg", "jpeg", "png", "webp"}
 
 def db():
@@ -321,5 +322,9 @@ def result_static(filename):
         return send_from_directory(UPLOADS, filename)
     abort(404)
 
+@app.route("/healthz")
+def healthz():
+    return {"status": "ok", "model_loaded": model is not None}
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=False)
