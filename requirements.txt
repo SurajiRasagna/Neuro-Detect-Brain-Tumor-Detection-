@@ -1,0 +1,7 @@
+Flask
+ultralytics
+Werkzeug
+Pillow
+opencv-python
+numpy
+reportlab

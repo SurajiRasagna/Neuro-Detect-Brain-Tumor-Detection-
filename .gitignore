@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+
+# Environment / secrets
+.env
+*.env
+
+# Database and runtime data
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# User uploads and generated results (keep folder placeholders)
+static/uploads/*
+!static/uploads/.gitkeep
+static/results/*
+!static/results/.gitkeep
+
+# Generated reports
+reports/*.pdf
+
+# Archives and large files
+*.7z
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
