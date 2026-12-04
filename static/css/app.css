@@ -243,10 +243,86 @@ main{animation:pageIn .5s ease both}
 .toast-out{opacity:0;transform:translateX(24px);transition:.3s}
 @keyframes toastIn{from{opacity:0;transform:translateX(24px)}}
 
+/* ---------- Sidebar navigation ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:60;width:16rem;display:flex;flex-direction:column;background:rgba(7,5,14,.92);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-right:1px solid rgba(255,255,255,.08);transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.sidebar.open{transform:translateX(0)}
+.sidebar-backdrop{position:fixed;inset:0;z-index:55;background:rgba(4,3,8,.68);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s}
+.sidebar-backdrop.open{opacity:1;pointer-events:auto}
+@media(min-width:1024px){.sidebar{transform:none;background:rgba(7,5,14,.74)}}
+.side-nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);border:1px solid transparent;transition:background .2s,color .2s,border-color .2s}
+.side-nav:hover{color:#fff;background:rgba(255,255,255,.05)}
+.side-nav[aria-current="page"]{color:#fff;border-color:rgba(155,123,255,.35);background:linear-gradient(90deg,rgba(79,124,255,.18),rgba(155,123,255,.16),rgba(20,184,166,.12));box-shadow:0 8px 24px -10px rgba(155,123,255,.45)}
+.side-badge{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6ee7b7;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35)}
+.side-subnav{display:block;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;color:#8e8ea8;transition:color .2s,background .2s}
+.side-subnav:hover,.side-subnav.active{color:#fff;background:rgba(255,255,255,.06)}
+
+/* ---------- Brain Health & Wellness module ---------- */
+.wellness-hero{background:radial-gradient(120% 90% at 100% 0,rgba(20,184,166,.24),transparent 55%),radial-gradient(100% 80% at 0 100%,rgba(79,124,255,.22),transparent 55%),rgba(11,8,22,.9)}
+.med-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5eead4;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.35)}
+.wellness-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.wellness-tab{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:10px 15px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-size:12.5px;font-weight:700;transition:.2s}
+.wellness-tab:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.wellness-tab.active{color:#fff;border-color:rgba(20,184,166,.5);background:linear-gradient(90deg,rgba(20,184,166,.22),rgba(79,124,255,.2),rgba(155,123,255,.2));box-shadow:0 10px 26px -12px rgba(20,184,166,.55)}
+.wellness-panel{animation:panelIn .3s ease both}
+.wellness-panel.hidden{display:none}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.habit-item{display:flex;align-items:flex-start;gap:14px;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.habit-item:hover{border-color:rgba(20,184,166,.4);background:rgba(20,184,166,.06);transform:translateY(-1px)}
+.habit-item.done{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.1)}
+.habit-check{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:7px;border:1.5px solid rgba(255,255,255,.3);color:transparent;transition:.2s}
+.habit-item.done .habit-check{border-color:transparent;background:linear-gradient(135deg,#10b981,#14b8a6);color:#04120e}
+.myth-answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.myth-answer>div{overflow:hidden}
+.myth-card.open .myth-answer{grid-template-rows:1fr}
+.myth-card.open .myth-chevron{transform:rotate(180deg)}
+.myth-chevron{transition:transform .25s ease}
+.urgent-banner{border:1px solid rgba(251,113,133,.4);background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(245,158,11,.08));border-radius:16px}
+.disclaimer-box{border:1px solid rgba(56,189,248,.28);background:rgba(14,116,144,.12);border-radius:14px}
+.doctor-map-box{min-height:360px;height:100%;border-radius:14px;border:1px solid var(--line);background:rgba(8,6,18,.82);overflow:hidden}
+.doctor-card{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .22s,background .22s,box-shadow .22s}
+.doctor-card:hover{border-color:rgba(94,234,212,.35);background:rgba(255,255,255,.04)}
+.doctor-card.is-selected{border-color:rgba(20,184,166,.75);background:rgba(20,184,166,.08);box-shadow:0 0 0 1px rgba(20,184,166,.35),0 18px 40px -18px rgba(20,184,166,.45)}
+.nd-spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.22);border-top-color:#5eead4;border-radius:50%;animation:ndSpin .7s linear infinite}
+@keyframes ndSpin{to{transform:rotate(360deg)}}
+
+/* OpenStreetMap / Leaflet finder */
+#osmMap{position:relative;z-index:0;isolation:isolate;background:#0b0816}
+#osmMap .leaflet-container{font-family:Montserrat,system-ui,sans-serif;background:#0b0816}
+#osmMap .leaflet-control-zoom a{background:rgba(14,11,26,.94);color:#fff;border-color:rgba(255,255,255,.14)}
+#osmMap .leaflet-control-zoom a:hover{background:rgba(155,123,255,.3);color:#fff}
+#osmMap .leaflet-control-attribution{background:rgba(4,3,8,.78);color:#94a3b8;font-size:10px}
+#osmMap .leaflet-control-attribution a{color:#5eead4}
+#osmMap .leaflet-popup-content-wrapper{background:#12101f;color:#f5f3ff;border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#osmMap .leaflet-popup-content{margin:12px 14px;font-family:Montserrat,system-ui,sans-serif;line-height:1.5}
+#osmMap .leaflet-popup-tip{background:#12101f;border:1px solid rgba(255,255,255,.14)}
+#osmMap .leaflet-popup-close-button{color:#94a3b8}
+.osm-popup{max-width:250px}
+.osm-popup-title{display:block;font-size:13px;font-weight:800;color:#fff;margin-bottom:2px}
+.osm-popup-type{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5eead4;margin-bottom:5px}
+.osm-popup-address{font-size:11px;color:#cbd5e1;margin-bottom:4px}
+.osm-popup-distance{font-size:11px;font-weight:700;color:#a5b4fc;margin-bottom:4px}
+.osm-popup-phone{font-size:11px;color:#cbd5e1;margin-bottom:4px}
+.osm-popup-phone a{color:#5eead4;text-decoration:underline}
+.osm-popup-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:7px;font-size:11px;font-weight:800}
+.osm-popup-links a{color:#93c5fd;text-decoration:underline}
+.osm-popup-links a:hover{color:#fff}
+.osm-marker-wrap{background:none;border:0}
+.osm-marker{display:grid;place-items:center;width:28px;height:28px;border:2px solid #fff;border-radius:50% 50% 50% 4px;transform:rotate(45deg);box-shadow:0 6px 16px rgba(0,0,0,.55);color:#fff}
+.osm-marker span{display:block;transform:rotate(-45deg);font:800 11px/1 Montserrat,system-ui,sans-serif}
+.osm-marker-hospital{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.osm-marker-clinic{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+.osm-marker-doctor{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.osm-origin-marker{width:18px;height:18px;border-radius:50%;background:#14b8a6;border:3px solid #fff;box-shadow:0 0 0 5px rgba(20,184,166,.3),0 4px 14px rgba(0,0,0,.6);animation:osmOriginPulse 2s ease-in-out infinite}
+@keyframes osmOriginPulse{50%{box-shadow:0 0 0 10px rgba(20,184,166,.1),0 4px 14px rgba(0,0,0,.6)}}
+.osm-empty{border:1px dashed rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.025);padding:34px 22px;text-align:center;color:#94a3b8}
+.osm-empty h4{font-family:"Josefin Sans",Montserrat,sans-serif;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fff;margin:10px 0 4px}
+.osm-empty p{font-size:12px;line-height:1.65;max-width:430px;margin:0 auto}
+.osm-empty-hint{margin-top:8px!important;color:#64748b;font-size:11px!important}
+
 @media(max-width:768px){.card{border-radius:14px}.steps{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .aurora i,.hud-dot,main,.toast,.preview-wrap::after,.marquee-track,.scroll-cue,.glow-border,.cmdk-box{animation:none}
+  .aurora i,.hud-dot,main,.toast,.preview-wrap::after,.marquee-track,.scroll-cue,.glow-border,.cmdk-box,.wellness-panel{animation:none}
   .split-w>span{animation:none;transform:none}
   .gauge-fill{transition:none}
 }

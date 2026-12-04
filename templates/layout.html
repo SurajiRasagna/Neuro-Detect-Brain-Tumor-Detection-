@@ -1,1 +1,167 @@
-<!doctype html><html lang="en"><head>{% include "_head.html" %}<title>{% block title %}NeuroDetect{% endblock %}</title></head><body class="sky-dim">{% include "_sky.html" %}{% macro navlink(href, label) %}<a class="nav" href="{{href}}"{% if request.path.startswith(href) %} aria-current="page"{% endif %}>{{label}}</a>{% endmacro %}<header class="topbar"><div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4"><a href="/dashboard" class="brand flex items-center gap-3" data-cmd-skip><img src="{{url_for('static',filename='icons/logo.svg')}}" class="h-9 w-9" alt=""><span>Neuro<b>Detect</b></span></a><nav class="hidden gap-7 md:flex" aria-label="Main">{{navlink('/dashboard','Dashboard')}}{{navlink('/analysis','MRI Analysis')}}{{navlink('/history','History')}}{% if session.get('role')=='admin' %}{{navlink('/admin','Admin')}}{% endif %}</nav><div class="flex items-center gap-3"><button type="button" class="cmd-hint hidden sm:inline-flex" data-cmdk-open aria-label="Open command palette">Search <kbd class="kbd">Ctrl K</kbd></button><span class="hidden sm:inline">{{navlink('/profile', session.get('name','Profile'))}}</span><a class="btn btn-dark whitespace-nowrap" href="/logout" data-cmd="Sign out" data-cmd-group="Account">Sign out</a></div></div><nav class="flex gap-6 overflow-x-auto px-5 pb-3 md:hidden" aria-label="Main mobile">{{navlink('/dashboard','Dashboard')}}{{navlink('/analysis','Analysis')}}{{navlink('/history','History')}}{% if session.get('role')=='admin' %}{{navlink('/admin','Admin')}}{% endif %}{{navlink('/profile','Profile')}}</nav></header><main class="mx-auto max-w-7xl px-5 py-10 lg:px-8">{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="toasts" aria-live="polite">{% for c,m in messages %}<div class="toast toast-{{c}}" role="status"><span class="toast-dot"></span><p>{{m}}</p><button type="button" class="toast-x" aria-label="Dismiss">&times;</button></div>{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main><footer class="mx-auto max-w-7xl px-5 pb-10 pt-6 text-xs text-slate-500 lg:px-8"><div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6"><span>NeuroDetect · AI-assisted research prototype. Not a standalone diagnosis.</span><span>Press <kbd class="kbd">Ctrl K</kbd> to jump anywhere</span></div></footer>{% include "_fx.html" %}</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>{% block title %}NeuroDetect{% endblock %}</title>
+</head>
+<body class="sky-dim">
+  {% include "_sky.html" %}
+
+  {% macro sidelink(href, label, icon, badge='') %}
+    <a class="side-nav"
+       href="{{href}}"
+       data-cmd="{{label}}"
+       data-cmd-group="Navigation"
+       {% if request.path.startswith(href) %}aria-current="page"{% endif %}>
+      <i data-lucide="{{icon}}" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+      <span class="flex-1 truncate">{{label}}</span>
+      {% if badge %}<span class="side-badge">{{badge}}</span>{% endif %}
+    </a>
+  {% endmacro %}
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop lg:hidden" aria-hidden="true"></div>
+
+  <aside id="appSidebar" class="sidebar" aria-label="Sidebar navigation">
+    <div class="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
+      <a href="/dashboard" class="brand flex items-center gap-3" data-cmd-skip>
+        <img src="{{url_for('static',filename='icons/logo.svg')}}" class="h-9 w-9" alt="">
+        <div>
+          <span class="block leading-none">Neuro<b>Detect</b></span>
+          <span class="mt-1 block text-[10px] font-semibold tracking-[.18em] text-slate-400 uppercase">Imaging &amp; Wellness</span>
+        </div>
+      </a>
+      <button type="button" id="sidebarClose" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close navigation">
+        <i data-lucide="x" class="h-5 w-5"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-3 py-5">
+      <p class="px-3 text-[10px] font-bold uppercase tracking-[.22em] text-slate-500">Workspace</p>
+      <nav class="mt-2 space-y-1" aria-label="Main">
+        {{ sidelink('/dashboard', 'Dashboard', 'layout-dashboard') }}
+        {{ sidelink('/analysis', 'MRI Analysis', 'scan-search') }}
+        {{ sidelink('/history', 'History', 'history') }}
+        {{ sidelink('/wellness', 'Brain Health & Wellness', 'heart-pulse', 'Care') }}
+      </nav>
+
+      {% if request.path.startswith('/wellness') %}
+      <div class="mt-3 ml-3 space-y-0.5 border-l border-white/10 pl-3" aria-label="Wellness sections">
+        <a class="side-subnav" href="#overview" data-wellness-jump="overview" data-cmd="Wellness Overview" data-cmd-group="Brain Health & Wellness">Overview</a>
+        <a class="side-subnav" href="#nutrition" data-wellness-jump="nutrition" data-cmd="Healthy Foods & Nutrition" data-cmd-group="Brain Health & Wellness">Foods &amp; Nutrition</a>
+        <a class="side-subnav" href="#doctors" data-wellness-jump="doctors" data-cmd="Doctor Consultation & Search" data-cmd-group="Brain Health & Wellness">Doctor Guidance</a>
+        <a class="side-subnav" href="#exercises" data-wellness-jump="exercises" data-cmd="Exercises & Activities" data-cmd-group="Brain Health & Wellness">Exercises</a>
+        <a class="side-subnav" href="#habits" data-wellness-jump="habits" data-cmd="Healthy Daily Habits" data-cmd-group="Brain Health & Wellness">Daily Habits</a>
+        <a class="side-subnav" href="#tips" data-wellness-jump="tips" data-cmd="Brain Health Tips" data-cmd-group="Brain Health & Wellness">Brain Health Tips</a>
+        <a class="side-subnav" href="#symptoms" data-wellness-jump="symptoms" data-cmd="Symptoms Awareness" data-cmd-group="Brain Health & Wellness">Symptoms Awareness</a>
+        <a class="side-subnav" href="#myths" data-wellness-jump="myths" data-cmd="Myth vs Fact" data-cmd-group="Brain Health & Wellness">Myth vs Fact</a>
+      </div>
+      {% endif %}
+
+      <p class="mt-7 px-3 text-[10px] font-bold uppercase tracking-[.22em] text-slate-500">Account</p>
+      <nav class="mt-2 space-y-1" aria-label="Account">
+        {{ sidelink('/profile', 'Profile', 'user-round') }}
+        {% if session.get('role') == 'admin' %}
+          {{ sidelink('/admin', 'Admin', 'shield-check') }}
+        {% endif %}
+      </nav>
+    </div>
+
+    <div class="border-t border-white/10 p-4">
+      <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-aurora to-magenta font-display text-sm font-bold uppercase">
+          {{ (session.get('name','U')[:1]) }}
+        </span>
+        <div class="min-w-0 flex-1">
+          <b class="block truncate text-xs text-white">{{ session.get('name', 'User') }}</b>
+          <span class="block text-[10px] uppercase tracking-wider text-slate-400">{{ session.get('role', 'patient') }}</span>
+        </div>
+        <a class="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white" href="/logout" title="Sign out" aria-label="Sign out" data-cmd="Sign out" data-cmd-group="Account">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="flex min-h-screen flex-col lg:pl-64">
+    <header class="topbar">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 lg:px-8">
+        <div class="flex items-center gap-3">
+          <button type="button" id="sidebarOpen" class="inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/5 p-2 text-slate-200 hover:border-violet/60 hover:text-white lg:hidden" aria-label="Open navigation">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <a href="/dashboard" class="brand flex items-center gap-2 lg:hidden" data-cmd-skip>
+            <img src="{{url_for('static',filename='icons/logo.svg')}}" class="h-7 w-7" alt="">
+            <span>Neuro<b>Detect</b></span>
+          </a>
+          <span class="hidden text-xs font-semibold text-slate-400 lg:inline-flex lg:items-center lg:gap-2">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            AI-Assisted Research &amp; Brain Wellness Workspace
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="cmd-hint hidden sm:inline-flex" data-cmdk-open aria-label="Open command palette">
+            Search <kbd class="kbd">Ctrl K</kbd>
+          </button>
+          <a class="btn btn-dark hidden sm:inline-flex" href="/wellness" data-cmd-skip>
+            <i data-lucide="heart-pulse" class="h-3.5 w-3.5 text-emerald-400"></i>
+            Wellness
+          </a>
+          <a class="btn btn-primary btn-sm whitespace-nowrap" href="/analysis" data-cmd-skip>+ New MRI</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-5 py-9 lg:px-8">
+      {% with messages=get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="toasts" aria-live="polite">
+            {% for c,m in messages %}
+              <div class="toast toast-{{c}}" role="status">
+                <span class="toast-dot"></span>
+                <p>{{m}}</p>
+                <button type="button" class="toast-x" aria-label="Dismiss">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mx-auto w-full max-w-7xl px-5 pb-8 pt-4 text-xs text-slate-500 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-5">
+        <span>NeuroDetect · AI-assisted research &amp; educational brain wellness prototype. Not a medical diagnosis.</span>
+        <span>Press <kbd class="kbd">Ctrl K</kbd> to jump anywhere</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.lucide) window.lucide.createIcons();
+      var sb = document.getElementById("appSidebar");
+      var bd = document.getElementById("sidebarBackdrop");
+      var openBtn = document.getElementById("sidebarOpen");
+      var closeBtn = document.getElementById("sidebarClose");
+      function toggleSidebar(show) {
+        if (!sb || !bd) return;
+        sb.classList.toggle("open", show);
+        bd.classList.toggle("open", show);
+        document.body.style.overflow = show ? "hidden" : "";
+      }
+      openBtn && openBtn.addEventListener("click", function () { toggleSidebar(true); });
+      closeBtn && closeBtn.addEventListener("click", function () { toggleSidebar(false); });
+      bd && bd.addEventListener("click", function () { toggleSidebar(false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sb && sb.classList.contains("open")) toggleSidebar(false);
+      });
+      sb && sb.querySelectorAll("a").forEach(function (a) {
+        a.addEventListener("click", function () {
+          if (window.innerWidth < 1024) toggleSidebar(false);
+        });
+      });
+    });
+  </script>
+  {% include "_fx.html" %}
+</body>
+</html>

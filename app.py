@@ -14,8 +14,36 @@ from ultralytics import YOLO
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 
+from wellness import create_wellness_blueprint, init_wellness_db
+
 BASE = Path(__file__).resolve().parent
-DB = BASE / "instance" / "neurodetect.db"
+
+
+def _load_env_file(env_path: Path) -> None:
+    """Load environment variables from .env using python-dotenv or a minimal fallback."""
+    if not env_path.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(env_path, override=False)
+        return
+    except ImportError:
+        pass
+
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = val
+
+
+_load_env_file(BASE / ".env")
+DB = Path(os.environ.get("NEURODETECT_DB") or (BASE / "instance" / "neurodetect.db"))
 UPLOADS = BASE / "static" / "uploads"
 RESULTS = BASE / "static" / "results"
 REPORTS = BASE / "reports"
@@ -71,6 +99,7 @@ def init_db():
     con.close()
 
 init_db()
+init_wellness_db(db)
 
 model = None
 if MODEL.exists():
@@ -93,6 +122,8 @@ def admin_required(fn):
             return redirect(url_for("dashboard"))
         return fn(*args, **kwargs)
     return wrapper
+
+app.register_blueprint(create_wellness_blueprint(db, login_required))
 
 def allowed(name):
     return "." in name and name.rsplit(".",1)[1].lower() in ALLOWED

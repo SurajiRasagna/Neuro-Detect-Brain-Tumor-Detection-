@@ -1,0 +1,877 @@
+{% extends "layout.html" %}
+{% block title %}Brain Health & Wellness — NeuroDetect{% endblock %}
+
+{% block content %}
+{# Macro for clean custom exercise SVG illustrations #}
+{% macro exercise_art(kind) %}
+  {% if kind == 'walking' %}
+  <svg viewBox="0 0 120 72" class="h-16 w-28" fill="none" aria-hidden="true">
+    <circle cx="60" cy="14" r="6" stroke="#5eead4" stroke-width="2.2"/>
+    <path d="M58 22 52 38l-10 18M58 24l10 12 10 4M52 38l14 10 4 14M48 26l-10 10" stroke="url(#exGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 64h84" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <defs><linearGradient id="exGrad" x1="20" y1="10" x2="90" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#14b8a6"/><stop offset="1" stop-color="#4f7cff"/></linearGradient></defs>
+  </svg>
+  {% elif kind == 'stretching' %}
+  <svg viewBox="0 0 120 72" class="h-16 w-28" fill="none" aria-hidden="true">
+    <circle cx="60" cy="16" r="6" stroke="#9b7bff" stroke-width="2.2"/>
+    <path d="M60 24v20M44 26c6-6 26-6 32 0M44 26l-8-10M76 26l8-10M50 44l-8 16M70 44l8 16" stroke="#9b7bff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 18a32 32 0 0 1 52 0" stroke="rgba(94,234,212,.45)" stroke-width="1.5" stroke-dasharray="3 3"/>
+  </svg>
+  {% elif kind == 'yoga' %}
+  <svg viewBox="0 0 120 72" class="h-16 w-28" fill="none" aria-hidden="true">
+    <circle cx="60" cy="15" r="5.5" stroke="#5eead4" stroke-width="2.2"/>
+    <path d="M60 22v18M60 25l-16 9-6-6M60 25l16 9 6-6M42 54c6-10 30-10 36 0M42 54h36" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="60" cy="36" r="26" stroke="rgba(155,123,255,.25)" stroke-width="1.3"/>
+  </svg>
+  {% elif kind == 'breathing' %}
+  <svg viewBox="0 0 120 72" class="h-16 w-28" fill="none" aria-hidden="true">
+    <circle cx="60" cy="36" r="24" stroke="rgba(79,124,255,.35)" stroke-width="1.6"/>
+    <circle cx="60" cy="36" r="16" stroke="rgba(20,184,166,.55)" stroke-width="2"/>
+    <circle cx="60" cy="36" r="8" fill="rgba(94,234,212,.22)" stroke="#5eead4" stroke-width="2"/>
+    <path d="M24 36h10M86 36h10M60 6v6M60 60v6" stroke="#9b7bff" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>
+  {% elif kind == 'low_impact' %}
+  <svg viewBox="0 0 120 72" class="h-16 w-28" fill="none" aria-hidden="true">
+    <circle cx="54" cy="15" r="5.5" stroke="#38bdf8" stroke-width="2.2"/>
+    <path d="M54 22v18h18v18M54 40l-10 18M36 42h24v18M36 30v30" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54 26l14 4" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  {% else %}
+  <svg viewBox="0 0 120 72" class="h-16 w-28" fill="none" aria-hidden="true">
+    <path d="M20 46c10-12 22-12 32 0s22 12 32 0 16-8 20-4" stroke="#e14cf0" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20 34c10-12 22-12 32 0s22 12 32 0 16-8 20-4" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+    <circle cx="60" cy="20" r="5" stroke="#9b7bff" stroke-width="2"/>
+  </svg>
+  {% endif %}
+{% endmacro %}
+
+<section class="card wellness-hero p-7 lg:p-10" data-reveal>
+  <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+    <div class="max-w-3xl">
+      <span class="med-badge">
+        <i data-lucide="heart-pulse" class="h-3.5 w-3.5"></i>
+        Educational Brain Wellness &amp; Awareness
+      </span>
+      <h1 class="display mt-4 text-3xl sm:text-4xl lg:text-5xl" data-split>
+        Brain Health &amp; <span class="grad-text">Wellness</span>
+      </h1>
+      <p class="mt-3 text-sm leading-7 text-slate-300 sm:text-base">
+        Explore brain-supportive nutrition, specialist consultation guidance, adaptable exercises, daily habit tracking,
+        curated health tips, symptom awareness, and evidence-based myth-busting.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-3 text-right">
+        <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-300">Wellness Score</span>
+        <b id="heroWellnessScore" class="display text-3xl text-white">{{ '%.0f'|format(wellness_state.summary.wellness_score) }}%</b>
+      </div>
+      <a href="/analysis" class="btn btn-ghost btn-sm">
+        <i data-lucide="scan-search" class="h-4 w-4"></i>
+        MRI Workspace
+      </a>
+    </div>
+  </div>
+
+  <div class="disclaimer-box mt-6 flex items-start gap-3 p-4 text-xs leading-5 text-sky-100/90">
+    <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0 text-sky-300"></i>
+    <p>{{ disclaimers.general }}</p>
+  </div>
+</section>
+
+<!-- Interactive Section Switcher -->
+<nav class="wellness-tabs mt-6" role="tablist" aria-label="Brain Health & Wellness sections">
+  <button type="button" class="wellness-tab active" role="tab" aria-selected="true" data-tab="overview">
+    <i data-lucide="sparkles" class="h-4 w-4 text-teal-300"></i> Overview
+  </button>
+  <button type="button" class="wellness-tab" role="tab" aria-selected="false" data-tab="nutrition">
+    <i data-lucide="salad" class="h-4 w-4 text-emerald-300"></i> Foods &amp; Nutrition
+  </button>
+  <button type="button" class="wellness-tab" role="tab" aria-selected="false" data-tab="doctors">
+    <i data-lucide="stethoscope" class="h-4 w-4 text-sky-300"></i> Doctor Consultation
+  </button>
+  <button type="button" class="wellness-tab" role="tab" aria-selected="false" data-tab="exercises">
+    <i data-lucide="activity" class="h-4 w-4 text-violet"></i> Exercises
+  </button>
+  <button type="button" class="wellness-tab" role="tab" aria-selected="false" data-tab="habits">
+    <i data-lucide="check-square" class="h-4 w-4 text-teal-300"></i> Daily Habits
+  </button>
+  <button type="button" class="wellness-tab" role="tab" aria-selected="false" data-tab="tips">
+    <i data-lucide="lightbulb" class="h-4 w-4 text-amber-300"></i> Brain Tips
+  </button>
+  <button type="button" class="wellness-tab" role="tab" aria-selected="false" data-tab="symptoms">
+    <i data-lucide="alert-triangle" class="h-4 w-4 text-rose-300"></i> Symptoms Awareness
+  </button>
+  <button type="button" class="wellness-tab" role="tab" aria-selected="false" data-tab="myths">
+    <i data-lucide="book-open-check" class="h-4 w-4 text-fuchsia-300"></i> Myth vs Fact
+  </button>
+</nav>
+
+<!-- ===================== 0. OVERVIEW PANEL ===================== -->
+<section id="panel-overview" class="wellness-panel mt-6 space-y-6" data-panel="overview">
+  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="card p-6" data-tilt="5">
+      <div class="flex items-center justify-between">
+        <span class="field-label text-slate-400">Daily Habits</span>
+        <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-400"></i>
+      </div>
+      <b id="kpiHabitsCount" class="display mt-3 block text-4xl">
+        {{ wellness_state.summary.habits_completed }}<span class="text-xl text-slate-400">/{{ wellness_state.summary.habits_total }}</span>
+      </b>
+      <div class="bar mt-3"><i id="kpiHabitsBar" style="width:{{ wellness_state.summary.habit_pct }}%"></i></div>
+      <p id="kpiHabitsPct" class="mt-2 text-xs text-slate-400">{{ '%.0f'|format(wellness_state.summary.habit_pct) }}% completed today</p>
+    </div>
+
+    <div class="card p-6" data-tilt="5">
+      <div class="flex items-center justify-between">
+        <span class="field-label text-slate-400">Weekly Habit Avg</span>
+        <i data-lucide="trending-up" class="h-5 w-5 text-sky-400"></i>
+      </div>
+      <b id="kpiWeeklyAvg" class="display mt-3 block text-4xl">{{ '%.0f'|format(wellness_state.weekly_avg_habit_pct) }}<span class="grad-text">%</span></b>
+      <p class="mt-3 text-xs text-slate-400">Rolling 7-day consistency</p>
+    </div>
+
+    <div class="card p-6" data-tilt="5">
+      <div class="flex items-center justify-between">
+        <span class="field-label text-slate-400">Movement Today</span>
+        <i data-lucide="footprints" class="h-5 w-5 text-violet"></i>
+      </div>
+      <b id="kpiExercisesCount" class="display mt-3 block text-4xl">
+        {{ wellness_state.summary.exercises_completed }}<span class="text-xl text-slate-400">/{{ wellness_state.summary.exercises_total }}</span>
+      </b>
+      <p id="kpiExerciseMins" class="mt-3 text-xs text-slate-400">{{ wellness_state.summary.exercise_minutes }} active mins today · {{ wellness_state.weekly_exercise_minutes }} mins / 7d</p>
+    </div>
+
+    <div class="card p-6" data-tilt="5">
+      <div class="flex items-center justify-between">
+        <span class="field-label text-slate-400">Hydration Today</span>
+        <i data-lucide="droplets" class="h-5 w-5 text-cyan-400"></i>
+      </div>
+      <div class="mt-3 flex items-center justify-between">
+        <b id="kpiHydrationCount" class="display text-4xl">{{ wellness_state.summary.hydration_glasses }}<span class="text-xl text-slate-400">/8</span></b>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-hydration-delta="-1" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-sm font-bold hover:bg-white/15" aria-label="Decrease water glass">-</button>
+          <button type="button" data-hydration-delta="1" class="rounded-lg border border-cyan-400/40 bg-cyan-400/15 px-2.5 py-1 text-sm font-bold text-cyan-200 hover:bg-cyan-400/25" aria-label="Add water glass">+</button>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-slate-400">Glasses logged today (saved to profile)</p>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+    <div class="card p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="kicker">7-Day Progress</span>
+          <h2 class="display mt-1 text-xl">Weekly Habit &amp; Activity Trend</h2>
+        </div>
+        <button type="button" class="link text-xs" data-jump-tab="habits">Open Habit Tracker →</button>
+      </div>
+      <div class="mt-5 h-64">
+        <canvas id="weeklyProgressChart" aria-label="7-day habit completion and exercise chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card p-6 flex flex-col justify-between">
+      <div>
+        <span class="kicker">Daily Breakdown</span>
+        <h2 class="display mt-1 text-xl">Today's Wellness Balance</h2>
+      </div>
+      <div class="mx-auto my-3 h-48 w-full max-w-[240px]">
+        <canvas id="todayBalanceChart" aria-label="Today's wellness balance chart"></canvas>
+      </div>
+      <div class="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Daily Brain Tip</span>
+          <button type="button" class="text-xs font-semibold text-teal-300 hover:underline" data-jump-tab="tips">Explore all tips →</button>
+        </div>
+        <b class="mt-1.5 block text-sm text-white">{{ daily_tip.title }}</b>
+        <p class="mt-1 text-xs leading-5 text-slate-300">{{ daily_tip.body }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Module navigation cards -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% set modules = [
+      ('nutrition', 'salad', 'Healthy Foods & Nutrition', 'Brain-supportive foods, balanced meals, and hydration ideas.', 'text-emerald-300'),
+      ('doctors', 'stethoscope', 'Doctor Consultation', 'Understand specialists & search verified local clinics.', 'text-sky-300'),
+      ('exercises', 'activity', 'Exercises & Movement', 'Adaptable walking, stretching, yoga, and breathing routines.', 'text-violet'),
+      ('habits', 'check-square', 'Healthy Daily Habits', 'Track 9 daily brain-healthy habits with weekly charts.', 'text-teal-300'),
+      ('symptoms', 'alert-triangle', 'Symptoms Awareness', 'Learn red-flag signs and when urgent care is needed.', 'text-rose-300'),
+      ('myths', 'book-open-check', 'Myth vs Fact', 'Interactive cards clarifying brain tumor facts and AI limits.', 'text-fuchsia-300')
+    ] %}
+    {% for tab_id, icon, title, desc, clr in modules %}
+    <button type="button" data-jump-tab="{{ tab_id }}" class="card group p-6 text-left transition hover:border-teal-400/40">
+      <div class="flex items-center justify-between">
+        <span class="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/5 {{ clr }}">
+          <i data-lucide="{{ icon }}" class="h-5 w-5"></i>
+        </span>
+        <span class="text-xs font-bold text-slate-400 transition group-hover:translate-x-1 group-hover:text-white">Open →</span>
+      </div>
+      <h3 class="display mt-4 text-lg">{{ title }}</h3>
+      <p class="mt-1.5 text-xs leading-5 text-slate-400">{{ desc }}</p>
+    </button>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ===================== 1. HEALTHY FOODS & NUTRITION ===================== -->
+<section id="panel-nutrition" class="wellness-panel hidden mt-6 space-y-6" data-panel="nutrition">
+  <div class="card p-6 lg:p-8">
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div>
+        <span class="kicker">Nutrition &amp; Hydration</span>
+        <h2 class="display mt-2 text-3xl">Healthy Foods &amp; <span class="grad-text">Brain Nutrition</span></h2>
+        <p class="mt-2 max-w-2xl text-sm text-slate-300">
+          Nutrient-rich whole foods support vascular circulation, cellular maintenance, and steady daily energy.
+        </p>
+      </div>
+      <div class="relative w-full lg:w-80">
+        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+        <input id="foodSearch" type="search" class="input pl-10" placeholder="Search foods, omega-3, berries…">
+      </div>
+    </div>
+
+    <div class="disclaimer-box mt-5 flex items-start gap-3 p-4 text-xs leading-5 text-sky-100/90">
+      <i data-lucide="shield-alert" class="mt-0.5 h-4 w-4 shrink-0 text-amber-300"></i>
+      <p>{{ disclaimers.nutrition }}</p>
+    </div>
+
+    <!-- Category filters -->
+    <div class="mt-6 space-y-3">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Food category filters">
+        <span class="mr-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">Food Group:</span>
+        {% for cat in food_categories %}
+        <button type="button" class="chip" data-food-cat="{{ cat }}" aria-pressed="{{ 'true' if cat == 'All' else 'false' }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Meal category filters">
+        <span class="mr-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">Meal Time:</span>
+        {% for meal in meal_categories %}
+        <button type="button" class="chip" data-meal-cat="{{ meal }}" aria-pressed="{{ 'true' if meal == 'All' else 'false' }}">{{ meal }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Food grid -->
+  <div id="foodsGrid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    {% for f in foods %}
+    <article class="card p-6 flex flex-col justify-between"
+             data-food-card
+             data-cat="{{ f.category }}"
+             data-meals="{{ f.meals|join(',') }}"
+             data-search="{{ (f.name ~ ' ' ~ f.category ~ ' ' ~ f.benefits ~ ' ' ~ f.meal_idea)|lower }}">
+      <div>
+        <div class="flex items-start justify-between gap-3">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-emerald-300">
+            <i data-lucide="{{ f.icon }}" class="h-5 w-5"></i>
+          </span>
+          <span class="pill text-[10px] text-teal-200 border-teal-400/30 bg-teal-400/10">{{ f.category }}</span>
+        </div>
+        <h3 class="display mt-4 text-lg">{{ f.name }}</h3>
+        <p class="mt-2 text-xs leading-6 text-slate-300">{{ f.benefits }}</p>
+      </div>
+      <div class="mt-4 space-y-2 border-t border-white/10 pt-3 text-xs">
+        <p class="text-slate-400"><b class="text-slate-200">Typical portion:</b> {{ f.serving }}</p>
+        <p class="text-slate-400"><b class="text-teal-300">Simple meal idea:</b> {{ f.meal_idea }}</p>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          {% for m in f.meals %}
+          <span class="rounded bg-white/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">{{ m }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p id="foodsEmpty" class="hidden card p-8 text-center text-sm text-slate-400">No foods match your current filter or search.</p>
+
+  <!-- Balanced Meal Suggestions & Hydration -->
+  <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+    <div class="card p-6">
+      <span class="kicker">Balanced Meals</span>
+      <h3 class="display mt-2 text-2xl">Daily Meal Inspiration</h3>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        {% for ms in meal_suggestions %}
+        <div class="rounded-xl border border-white/10 bg-white/[0.025] p-4">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-teal-300">{{ ms.meal }}</span>
+          <h4 class="display mt-1 text-base">{{ ms.title }}</h4>
+          <ul class="mt-2.5 space-y-1 text-xs text-slate-300">
+            {% for item in ms['items'] %}
+            <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400"></span><span>{{ item }}</span></li>
+            {% endfor %}
+          </ul>
+          <p class="mt-3 text-[11px] font-semibold text-slate-400">Focus: {{ ms.focus }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card p-6 flex flex-col justify-between">
+      <div>
+        <span class="kicker">Hydration Guide</span>
+        <h3 class="display mt-2 text-2xl">Fluid &amp; Water Habits</h3>
+        <div class="mt-4 space-y-3">
+          {% for hg in hydration_guides %}
+          <div class="rounded-xl border border-white/10 bg-white/[0.025] p-3.5">
+            <b class="text-xs text-cyan-300">{{ hg.title }}</b>
+            <p class="mt-1 text-xs leading-5 text-slate-300">{{ hg.detail }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-between rounded-xl border border-cyan-400/25 bg-cyan-400/10 p-4">
+        <div>
+          <span class="block text-[10px] font-bold uppercase tracking-widest text-cyan-200">Water Log Today</span>
+          <b id="nutritionHydrationCount" class="display text-2xl">{{ wellness_state.summary.hydration_glasses }} / 8 glasses</b>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" data-hydration-delta="-1" class="btn btn-dark btn-sm">-</button>
+          <button type="button" data-hydration-delta="1" class="btn btn-primary btn-sm">+1 Glass</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. DOCTOR CONSULTATION & SEARCH ===================== -->
+<section id="panel-doctors" class="wellness-panel hidden mt-6 space-y-6" data-panel="doctors">
+  <div class="card p-6 lg:p-8">
+    <span class="kicker">Healthcare Guidance</span>
+    <h2 class="display mt-2 text-3xl">Doctor Consultation &amp; <span class="grad-text">Specialist Guide</span></h2>
+    <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+      Understanding which specialist evaluates neurological symptoms or imaging helps you prepare effectively for clinical visits.
+    </p>
+    <div class="disclaimer-box mt-4 flex items-start gap-3 p-4 text-xs leading-5 text-sky-100/90">
+      <i data-lucide="shield-check" class="mt-0.5 h-4 w-4 shrink-0 text-sky-300"></i>
+      <p>{{ disclaimers.doctors }}</p>
+    </div>
+  </div>
+
+  <!-- 5 Specialists -->
+  <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    {% for sp in specialists %}
+    <article class="card p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="pill text-[10px] border-sky-400/30 bg-sky-400/10 text-sky-200">{{ sp.badge }}</span>
+          <i data-lucide="stethoscope" class="h-4 w-4 text-sky-300"></i>
+        </div>
+        <h3 class="display mt-3 text-xl">{{ sp.title }}</h3>
+        <p class="mt-2 text-xs leading-6 text-slate-300">{{ sp.role }}</p>
+
+        <h4 class="mt-4 text-[11px] font-bold uppercase tracking-widest text-teal-300">When consultation may be appropriate</h4>
+        <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+          {% for item in sp.when_to_consult %}
+          <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-400"></span><span>{{ item }}</span></li>
+          {% endfor %}
+        </ul>
+
+        <h4 class="mt-4 text-[11px] font-bold uppercase tracking-widest text-violet">Appointment preparation tips</h4>
+        <ul class="mt-2 space-y-1.5 text-xs text-slate-400">
+          {% for tip in sp.prep_tips %}
+          <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet"></span><span>{{ tip }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <button type="button" class="btn btn-dark btn-sm mt-5 w-full" data-prefill-specialty="{{ sp.id }}">
+        Find nearby {{ sp.title.split('/')[0]|trim }} →
+      </button>
+    </article>
+    {% endfor %}
+  </div>
+
+  <!-- Nearby Doctor & Hospital Finder — OpenStreetMap + Overpass API (free, no API key) -->
+  <div id="doctorFinderCard" class="card p-6 lg:p-8">
+    <div class="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+      <div>
+        <span class="kicker">OpenStreetMap · Overpass API · Leaflet</span>
+        <h3 class="display mt-2 text-2xl">Find Nearby Doctors &amp; Hospitals</h3>
+        <p class="mt-1 text-xs leading-5 text-slate-400">
+          Real-world healthcare locations from OpenStreetMap — neurologists, hospitals, clinics and more.
+          Only actual OSM data is shown. No rankings or synthetic records.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
+        <span class="pill border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-300">© OpenStreetMap contributors</span>
+      </div>
+    </div>
+
+    <!-- Bundled nearby areas (works without any live API) -->
+    <div class="mt-5 grid gap-3 md:grid-cols-[1fr_auto]">
+      <label class="block">
+        <span class="field-label mb-1.5 text-[10px] text-slate-400">Nearby Areas (instant results)</span>
+        <select id="osmAreaSelect" class="input bg-[#0d0a1a]">
+          <option value="">Loading nearby areas…</option>
+        </select>
+      </label>
+      <div class="flex items-end">
+        <button id="osmAreaBtn" type="button" class="btn btn-dark w-full whitespace-nowrap md:w-auto">
+          <i data-lucide="map-pinned" class="h-4 w-4 text-teal-300"></i>
+          <span>Show Facilities</span>
+        </button>
+      </div>
+    </div>
+    <p class="mt-2 text-[11px] leading-4 text-slate-500">
+      Built-in healthcare facilities from OpenStreetMap for these areas. This list loads instantly without a live Overpass
+      request, and is also shown automatically when the live Overpass API is temporarily busy.
+    </p>
+
+    <div class="mt-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+      <span class="h-px flex-1 bg-white/10"></span>
+      or search any location
+      <span class="h-px flex-1 bg-white/10"></span>
+    </div>
+
+    <!-- Search form -->
+    <form id="osmDoctorForm" class="mt-5 space-y-3" novalidate>
+      <div class="grid gap-3 lg:grid-cols-[1fr_auto]">
+        <div class="relative">
+          <i data-lucide="map-pin" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+          <input id="osmLocation"
+                 class="input pl-10 pr-24"
+                 type="text"
+                 maxlength="160"
+                 autocomplete="off"
+                 spellcheck="false"
+                 placeholder="Enter city, area, locality or pincode…">
+          <button id="osmClearBtn"
+                  type="button"
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:bg-white/10 hover:text-white">
+            Clear
+          </button>
+        </div>
+        <button id="osmGeoBtn" type="button" class="btn btn-dark whitespace-nowrap">
+          <i data-lucide="locate-fixed" class="h-4 w-4 text-teal-300"></i>
+          Use My Current Location
+        </button>
+      </div>
+
+      <!-- Geolocation active pill -->
+      <div id="osmGeoPill" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-400/30 bg-teal-400/10 px-3.5 py-2 text-xs text-teal-100">
+        <span class="flex items-center gap-2">
+          <i data-lucide="navigation" class="h-3.5 w-3.5 text-teal-300"></i>
+          <span id="osmGeoText">Using your current device location.</span>
+        </span>
+        <button id="osmManualBtn" type="button" class="text-[11px] font-bold uppercase tracking-wider text-teal-200 hover:underline">
+          Switch to Manual Entry
+        </button>
+      </div>
+
+      <!-- Category + radius + submit -->
+      <div class="grid gap-3 md:grid-cols-[1fr_190px_auto]">
+        <label class="block">
+          <span class="field-label mb-1.5 text-[10px] text-slate-400">Healthcare Category</span>
+          <select id="osmCategory" class="input bg-[#0d0a1a]">
+            <option value="all">All Healthcare (Hospitals, Doctors, Clinics)</option>
+            <option value="hospital">Hospitals</option>
+            <option value="clinic">Clinics &amp; Medical Centres</option>
+            <option value="doctor">General Doctors</option>
+            <option value="neurologist">Neurologists (where listed in OSM)</option>
+            <option value="neurosurgeon">Neurosurgeons (where listed in OSM)</option>
+            <option value="neuro_oncologist">Neuro-oncologists (where listed in OSM)</option>
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="field-label mb-1.5 text-[10px] text-slate-400">Search Radius</span>
+          <select id="osmRadius" class="input bg-[#0d0a1a]">
+            <option value="2000">Within 2 km</option>
+            <option value="5000">Within 5 km</option>
+            <option value="10000" selected>Within 10 km</option>
+            <option value="20000">Within 20 km</option>
+          </select>
+        </label>
+
+        <div class="flex items-end">
+          <button id="osmSearchBtn" type="submit" class="btn btn-primary w-full whitespace-nowrap md:w-auto">
+            <i data-lucide="search" class="h-4 w-4"></i>
+            <span>Search</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Loading -->
+    <div id="osmLoading" class="hidden mt-4 flex items-center gap-2.5 rounded-xl border border-teal-400/25 bg-teal-400/10 px-4 py-3 text-xs text-teal-100" role="status" aria-live="polite">
+      <span class="nd-spinner" aria-hidden="true"></span>
+      <span id="osmLoadingText">Searching OpenStreetMap via Overpass API… public servers can take a minute.</span>
+    </div>
+
+    <!-- Error -->
+    <div id="osmErrorBox" class="hidden mt-4 rounded-xl border border-rose-400/35 bg-rose-400/10 px-4 py-3 text-xs leading-5 text-rose-100" role="alert"></div>
+
+    <!-- Status line -->
+    <div id="osmStatus" class="mt-4 text-xs text-slate-400"></div>
+
+    <!-- Results workspace: cards (left) + map (right) -->
+    <div id="osmWorkspace" class="hidden mt-5 grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+      <!-- Result cards -->
+      <div class="space-y-4">
+        <div id="osmResults" class="grid gap-4"></div>
+      </div>
+
+      <!-- Leaflet map panel -->
+      <div class="lg:sticky lg:top-24">
+        <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+          <div class="mb-2.5 flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">
+              <i data-lucide="map" class="mr-1 inline h-3.5 w-3.5 text-emerald-300"></i>
+              OpenStreetMap
+            </span>
+            <span id="osmMapBadge" class="text-[11px] text-slate-400"></span>
+          </div>
+          <!-- Leaflet renders into this div -->
+          <div id="osmMap" class="doctor-map-box" style="min-height:380px;border-radius:12px;overflow:hidden;"></div>
+          <p class="mt-2 text-center text-[10px] text-slate-500">
+            Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-300">OpenStreetMap</a> contributors
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Specialist prefill buttons are wired in JS; keep data-prefill-specialty on the specialist cards above -->
+  </div>
+</section>
+
+<!-- ===================== 3. EXERCISES & PHYSICAL ACTIVITIES ===================== -->
+<section id="panel-exercises" class="wellness-panel hidden mt-6 space-y-6" data-panel="exercises">
+  <div class="card p-6 lg:p-8">
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div>
+        <span class="kicker">Gentle Movement</span>
+        <h2 class="display mt-2 text-3xl">Exercises &amp; <span class="grad-text">Physical Activities</span></h2>
+        <p class="mt-2 max-w-2xl text-sm text-slate-300">
+          Adaptable activities to support circulation, mobility, stress reduction, and restorative rest.
+        </p>
+      </div>
+      <div class="rounded-xl border border-violet/30 bg-violet/10 px-4 py-3 text-right">
+        <span class="block text-[10px] font-bold uppercase tracking-widest text-violet">Daily Activity Checklist</span>
+        <b id="exerciseChecklistSummary" class="display text-2xl">
+          {{ wellness_state.summary.exercises_completed }}/{{ wellness_state.summary.exercises_total }} Done · {{ wellness_state.summary.exercise_minutes }} min
+        </b>
+      </div>
+    </div>
+
+    <div class="urgent-banner mt-5 flex items-start gap-3 p-4 text-xs leading-5 text-rose-100">
+      <i data-lucide="alert-octagon" class="mt-0.5 h-4 w-4 shrink-0 text-rose-300"></i>
+      <p>{{ disclaimers.exercise }}</p>
+    </div>
+
+    <!-- Daily Suggested Routine + Category Filters -->
+    <div class="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="rounded-xl border border-teal-400/25 bg-teal-400/10 px-4 py-3 text-xs">
+        <b class="text-teal-300 uppercase tracking-wider">Today's Gentle Suggestion:</b>
+        <span class="ml-1 text-slate-200">10 min Neck &amp; Shoulder Stretching + 15 min Mindful Walking + 5 min Box Breathing.</span>
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Exercise categories">
+        {% for ec in exercise_categories %}
+        <button type="button" class="chip" data-ex-cat="{{ ec }}" aria-pressed="{{ 'true' if ec == 'All' else 'false' }}">{{ ec }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise Cards -->
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for ex in exercises %}
+    {% set done = ex.key in wellness_state.completed_exercises %}
+    <article class="card p-6 flex flex-col justify-between {{ 'border-emerald-400/45' if done else '' }}"
+             data-exercise-card="{{ ex.key }}"
+             data-ex-category="{{ ex.category }}">
+      <div>
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="pill text-[10px] border-violet/35 bg-violet/10 text-purple-200">{{ ex.category }}</span>
+              <span class="pill text-[10px] border-white/15 text-slate-300">{{ ex.duration_label }}</span>
+              <span class="pill text-[10px] border-teal-400/30 bg-teal-400/10 text-teal-200">{{ ex.difficulty }}</span>
+            </div>
+            <h3 class="display mt-3 text-xl">{{ ex.name }}</h3>
+          </div>
+          <div class="shrink-0 rounded-xl border border-white/10 bg-white/[0.03] p-2">
+            {{ exercise_art(ex.svg) }}
+          </div>
+        </div>
+
+        <h4 class="mt-4 text-[11px] font-bold uppercase tracking-widest text-teal-300">Step-by-step instructions</h4>
+        <ol class="mt-2 space-y-1.5 text-xs text-slate-300">
+          {% for step in ex.instructions %}
+          <li class="flex items-start gap-2">
+            <span class="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-white/10 text-[10px] font-bold text-white">{{ loop.index }}</span>
+            <span>{{ step }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+
+        <div class="mt-4 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-xs">
+          <p class="text-slate-300"><b class="text-emerald-300">General benefits:</b> {{ ex.benefits }}</p>
+          <p class="text-slate-300"><b class="text-sky-300">Adaptations:</b> {{ ex.adaptations }}</p>
+          <p class="text-amber-200/90"><b class="text-amber-300">Safety:</b> {{ ex.safety }}</p>
+        </div>
+      </div>
+
+      <button type="button"
+              data-toggle-exercise="{{ ex.key }}"
+              aria-pressed="{{ 'true' if done else 'false' }}"
+              class="btn mt-5 w-full {{ 'btn-primary' if done else 'btn-ghost' }}">
+        <i data-lucide="{{ 'check-circle-2' if done else 'circle' }}" class="h-4 w-4"></i>
+        <span>{{ 'Completed Today (Undo)' if done else 'Mark Exercise Completed' }}</span>
+      </button>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ===================== 4. HEALTHY DAILY HABITS ===================== -->
+<section id="panel-habits" class="wellness-panel hidden mt-6 space-y-6" data-panel="habits">
+  <div class="card p-6 lg:p-8">
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div>
+        <span class="kicker">Daily Routine Tracker</span>
+        <h2 class="display mt-2 text-3xl">Healthy Daily <span class="grad-text">Habits</span></h2>
+        <p class="mt-2 max-w-2xl text-sm text-slate-300">
+          Track 9 foundational brain-supportive habits each day. Progress is saved to your account database.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-center">
+          <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Today</span>
+          <b id="habitsPanelPct" class="display text-2xl text-emerald-300">{{ '%.0f'|format(wellness_state.summary.habit_pct) }}%</b>
+        </div>
+        <button id="resetHabitsBtn" type="button" class="btn btn-dark btn-sm">
+          <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Reset Today's Checklist
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-300">
+        <span id="habitsProgressLabel">{{ wellness_state.summary.habits_completed }} of {{ wellness_state.summary.habits_total }} habits completed today</span>
+        <span id="habitsWeeklyLabel">7-day average: {{ '%.0f'|format(wellness_state.weekly_avg_habit_pct) }}%</span>
+      </div>
+      <div class="bar mt-2 h-2.5"><i id="habitsPanelBar" style="width:{{ wellness_state.summary.habit_pct }}%"></i></div>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+    <div class="grid gap-3 sm:grid-cols-1">
+      {% for h in habits %}
+      {% set is_done = h.key in wellness_state.completed_habits %}
+      <button type="button"
+              class="habit-item text-left {{ 'done' if is_done else '' }}"
+              data-habit-toggle="{{ h.key }}"
+              aria-pressed="{{ 'true' if is_done else 'false' }}">
+        <span class="habit-check" aria-hidden="true">
+          <i data-lucide="check" class="h-4 w-4"></i>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <b class="text-sm text-white flex items-center gap-2">
+              <i data-lucide="{{ h.icon }}" class="h-4 w-4 text-teal-300"></i>
+              {{ h.name }}
+            </b>
+            <span class="text-[11px] font-semibold text-teal-300">{{ h.target }}</span>
+          </div>
+          <p class="mt-1 text-xs leading-5 text-slate-400">{{ h.summary }}</p>
+        </div>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="space-y-6">
+      <div class="card p-6">
+        <span class="kicker">Weekly Consistency</span>
+        <h3 class="display mt-2 text-xl">7-Day Habit Completion (%)</h3>
+        <div class="mt-4 h-64">
+          <canvas id="habitsOnlyChart" aria-label="7-day habit completion percentage chart"></canvas>
+        </div>
+      </div>
+
+      <div class="disclaimer-box p-5 text-xs leading-6 text-sky-100/90">
+        <b class="block text-sky-200 uppercase tracking-wider mb-1">Important Prevention Context</b>
+        Most brain tumors have no known preventable cause. Daily habits strengthen overall cardiovascular, sleep,
+        and neurological resilience, and support safety—they do not guarantee prevention of brain tumors.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. BRAIN HEALTH TIPS ===================== -->
+<section id="panel-tips" class="wellness-panel hidden mt-6 space-y-6" data-panel="tips">
+  <!-- Featured Daily Tip -->
+  <div class="glow-border">
+    <div class="bg-[#0b0816] p-7 lg:p-9">
+      <div class="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+        <div class="max-w-2xl">
+          <div class="flex items-center gap-2.5">
+            <span class="med-badge">Daily Tip Spotlight</span>
+            <span id="featuredTipCategory" class="pill text-[10px] text-amber-200 border-amber-400/30 bg-amber-400/10">{{ daily_tip.category }}</span>
+          </div>
+          <h2 id="featuredTipTitle" class="display mt-4 text-2xl lg:text-3xl">{{ daily_tip.title }}</h2>
+          <p id="featuredTipBody" class="mt-2 text-sm leading-7 text-slate-300">{{ daily_tip.body }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button id="rotateTipBtn" type="button" class="btn btn-ghost btn-sm">
+            <i data-lucide="shuffle" class="h-4 w-4"></i> Next Random Tip
+          </button>
+          <button id="favoriteFeaturedTipBtn" type="button" data-tip-fav="{{ daily_tip.id }}" class="btn btn-primary btn-sm">
+            <i data-lucide="bookmark" class="h-4 w-4"></i>
+            <span>{{ 'Saved' if daily_tip.id in wellness_state.favorite_tips else 'Save Tip' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Category Filters -->
+  <div class="card p-6">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="relative w-full lg:w-80">
+        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+        <input id="tipSearch" type="search" class="input pl-10" placeholder="Search tips…">
+      </div>
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Tip categories">
+        {% for tc in tip_categories %}
+        <button type="button" class="chip" data-tip-cat="{{ tc }}" aria-pressed="{{ 'true' if tc == 'All' else 'false' }}">{{ tc }}</button>
+        {% endfor %}
+        <button id="tipFavoritesFilter" type="button" class="chip" aria-pressed="false">★ Favorites (<span id="favCountBadge">{{ wellness_state.favorite_tips|length }}</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tipsGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for t in tips %}
+    {% set is_fav = t.id in wellness_state.favorite_tips %}
+    <article class="card p-6 flex flex-col justify-between"
+             data-tip-card="{{ t.id }}"
+             data-tip-category="{{ t.category }}"
+             data-search="{{ (t.title ~ ' ' ~ t.body ~ ' ' ~ t.category)|lower }}">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="pill text-[10px] border-white/15 text-slate-300">{{ t.category }}</span>
+          <button type="button"
+                  data-tip-fav="{{ t.id }}"
+                  aria-pressed="{{ 'true' if is_fav else 'false' }}"
+                  aria-label="Save tip {{ t.title }}"
+                  class="rounded-lg border border-white/10 p-2 transition {{ 'bg-amber-400/20 text-amber-300 border-amber-400/40' if is_fav else 'bg-white/5 text-slate-400 hover:text-white' }}">
+            <i data-lucide="bookmark" class="h-4 w-4"></i>
+          </button>
+        </div>
+        <h3 class="display mt-4 text-lg">{{ t.title }}</h3>
+        <p class="mt-2 text-xs leading-6 text-slate-300">{{ t.body }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p id="tipsEmpty" class="hidden card p-8 text-center text-sm text-slate-400">No brain health tips match your filter.</p>
+</section>
+
+<!-- ===================== 6. SYMPTOMS AWARENESS ===================== -->
+<section id="panel-symptoms" class="wellness-panel hidden mt-6 space-y-6" data-panel="symptoms">
+  <div class="card p-6 lg:p-8">
+    <span class="kicker">Clinical Awareness</span>
+    <h2 class="display mt-2 text-3xl">Neurological Symptoms <span class="grad-text">Awareness</span></h2>
+    <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+      Knowing which persistent or changing symptoms merit medical evaluation helps people seek timely care—without jumping to conclusions.
+    </p>
+    <div class="disclaimer-box mt-4 flex items-start gap-3 p-4 text-xs leading-5 text-sky-100/90">
+      <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0 text-sky-300"></i>
+      <p>{{ disclaimers.symptoms }}</p>
+    </div>
+  </div>
+
+  <!-- Urgent Care Guidance -->
+  <div class="urgent-banner p-6 lg:p-7">
+    <div class="flex items-start gap-3">
+      <i data-lucide="siren" class="mt-0.5 h-6 w-6 shrink-0 text-rose-300"></i>
+      <div>
+        <h3 class="display text-xl text-rose-100">When to Seek Immediate Urgent / Emergency Care</h3>
+        <p class="mt-1 text-xs leading-5 text-rose-100/85">
+          Call emergency services or go to the nearest emergency department immediately if you or someone near you experiences:
+        </p>
+        <ul class="mt-4 grid gap-2 sm:grid-cols-2 text-xs text-rose-50">
+          {% for sign in urgent_signs %}
+          <li class="flex items-start gap-2 rounded-lg bg-black/25 px-3 py-2 border border-rose-400/20">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400"></span>
+            <span>{{ sign }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 Symptom Cards -->
+  <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    {% for sym in symptoms %}
+    <article class="card p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-xl border border-rose-400/25 bg-rose-400/10 text-rose-300">
+            <i data-lucide="{{ sym.icon }}" class="h-5 w-5"></i>
+          </span>
+          <h3 class="display text-lg">{{ sym.title }}</h3>
+        </div>
+        <p class="mt-3 text-xs leading-6 text-slate-300">{{ sym.description }}</p>
+      </div>
+      <div class="mt-4 space-y-2 border-t border-white/10 pt-3 text-xs">
+        <p class="text-slate-400"><b class="text-sky-300">Many common causes:</b> {{ sym.common_causes }}</p>
+        <p class="text-slate-300"><b class="text-teal-300">Recommended step:</b> {{ sym.action }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ===================== 7. MYTH VS FACT ===================== -->
+<section id="panel-myths" class="wellness-panel hidden mt-6 space-y-6" data-panel="myths">
+  <div class="card p-6 lg:p-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+      <span class="kicker">Evidence-Based Education</span>
+      <h2 class="display mt-2 text-3xl">Brain Tumors: <span class="grad-text">Myth vs Fact</span></h2>
+      <p class="mt-2 max-w-2xl text-sm text-slate-300">
+        Click any card to reveal the medical fact and context, including the role and limits of AI imaging tools.
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button id="expandAllMyths" type="button" class="btn btn-dark btn-sm">Expand All</button>
+      <button id="collapseAllMyths" type="button" class="btn btn-dark btn-sm">Collapse All</button>
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    {% for mf in myths_facts %}
+    <article class="card myth-card p-6 {{ 'open' if loop.index <= 3 else '' }}" data-myth-card>
+      <button type="button" class="flex w-full items-start justify-between gap-4 text-left" data-myth-toggle aria-expanded="{{ 'true' if loop.index <= 3 else 'false' }}">
+        <div>
+          <span class="pill text-[10px] border-rose-400/35 bg-rose-400/10 text-rose-200">Myth #{{ loop.index }}</span>
+          <h3 class="display mt-2.5 text-lg text-white">“{{ mf.myth }}”</h3>
+        </div>
+        <i data-lucide="chevron-down" class="myth-chevron mt-1 h-5 w-5 shrink-0 text-slate-400"></i>
+      </button>
+      <div class="myth-answer">
+        <div class="pt-4">
+          <div class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-300">Medical Fact</span>
+            <p class="mt-1 text-xs leading-6 text-emerald-50">{{ mf.fact }}</p>
+            <p class="mt-2 text-[11px] leading-5 text-slate-300"><b class="text-teal-200">Context:</b> {{ mf.context }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<script id="wellnessBootstrap" type="application/json">
+  {{ {"state": wellness_state, "tips": tips, "daily_tip": daily_tip}|tojson }}
+</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script defer src="{{ url_for('static', filename='js/wellness.js') }}"></script>
+{% endblock %}

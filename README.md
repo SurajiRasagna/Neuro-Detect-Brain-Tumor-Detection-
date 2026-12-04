@@ -14,6 +14,8 @@ An AI-assisted brain tumor detection web application built with **Flask** and **
 - PDF report generation
 - Profile management
 - Admin dashboard
+- Brain Health & Wellness dashboard (habits, exercise, nutrition, hydration, tips)
+- Healthcare location search using OpenStreetMap, Leaflet and Overpass API
 - SQLite database (created automatically on first run)
 - Custom 3D/animated UI with SVG icon assets
 
@@ -60,6 +62,28 @@ instance/           SQLite database (git-ignored)
    ```
 
 6. Open <http://127.0.0.1:5000> in your browser.
+
+### OpenStreetMap healthcare search
+
+The **Brain Health & Wellness → Doctor Consultation** tab includes a free location
+search for hospitals, clinics and doctors. It needs no API key:
+
+- **Nominatim** geocodes the entered city, area, locality or address.
+- **Leaflet + OpenStreetMap tiles** display the results on an interactive map.
+- **Overpass API** supplies nearby healthcare facilities.
+- A bundled **Nearby Areas** list (Pune, Mumbai, Delhi, Bengaluru, Hyderabad,
+  Chennai, Kolkata) shows real OpenStreetMap facilities instantly, even when the
+  public Overpass servers are busy. If a live search fails because Overpass is
+  busy or times out, the closest bundled area (within ~75 km) is shown instead
+  with a clear notice, so location search keeps working.
+
+Requests are proxied through Flask (`/api/wellness/osm/geocode` and
+`/api/wellness/osm/search`) so no third-party keys are exposed. Nominatim results are
+cached for 24 hours and limited to roughly one request per second; Overpass results
+are cached for 10 minutes. If every Overpass mirror is busy, the backend retries with
+bounded **Nominatim** healthcare searches and keeps those results for 10 minutes. Set
+`OSM_OVERPASS_URL` to pin a different Overpass endpoint.
+Map data and search results are © OpenStreetMap contributors.
 
 ## Demo Admin Account
 
@@ -109,6 +133,7 @@ If you prefer to create the service by hand: runtime **Python 3**, build command
 - Pillow, OpenCV, NumPy
 - ReportLab (PDF reports)
 - HTML/CSS/JavaScript front end
+- Leaflet.js, OpenStreetMap tiles, Nominatim and Overpass API (healthcare search)
 
 ## Disclaimer
 
